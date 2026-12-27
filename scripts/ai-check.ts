@@ -71,7 +71,7 @@ async function main() {
 
     const allowedIds = new Set(getAllowedMoves(c.place).map((m) => m.id));
     let ok = true;
-    let detail = res.outcome;
+    let detail: string = res.outcome;
 
     if (c.expectBlocked) {
       ok = res.outcome === "blocked";
