@@ -33,12 +33,24 @@ export default async function HomePage() {
             </p>
           </div>
 
-          <SpotterCard className="space-y-2">
-            <div className="flex items-center justify-between text-xs text-[var(--color-muted)]">
-              <span>This week&apos;s crew route</span>
-              <span className="tabular-nums text-[var(--color-lime)]">Moving</span>
+          <SpotterCard className="space-y-3.5">
+            <p className="text-sm font-semibold">{COPY.brand.howTitle}</p>
+            <ol className="space-y-2.5">
+              {COPY.brand.howSteps.map((step, idx) => (
+                <li key={idx} className="flex gap-3 text-sm leading-relaxed text-[var(--color-muted)]">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-lime)]/15 text-[11px] font-bold text-[var(--color-lime)]">
+                    {idx + 1}
+                  </span>
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ol>
+            <div className="pt-1">
+              <RouteDot from={0} to={0} target={120} />
+              <p className="text-center text-[11px] text-[var(--color-muted)]">
+                {COPY.brand.howDotCaption}
+              </p>
             </div>
-            <RouteDot from={20} to={64} target={100} />
           </SpotterCard>
         </div>
 
@@ -50,7 +62,7 @@ export default async function HomePage() {
             {COPY.brand.startCta}
           </Link>
           <p className="text-center text-xs text-[var(--color-muted)]">
-            No sign-up needed. Works right away with a demo crew.
+            {COPY.brand.demoNote}
           </p>
         </div>
       </main>

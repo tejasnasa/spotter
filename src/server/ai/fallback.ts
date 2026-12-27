@@ -83,7 +83,7 @@ export function buildFallbackSet(input: FallbackInput): PlannedSet {
     headline: isComeback ? "Good to see you" : "Small set, steady pace",
     reason: isComeback
       ? "Two gentle moves to ease back in."
-      : "Picked from our starter sets to fit your time and space.",
+      : "Matched to your time, place, and starting point.",
     moves,
     origin: "fallback",
   };

@@ -45,7 +45,7 @@ export default async function JoinPage({
         </div>
 
         <Link
-          href="/start"
+          href={invite && invite.memberCount < 6 ? `/start?invite=${encodeURIComponent(code)}` : "/start"}
           className="flex min-h-[50px] w-full items-center justify-center rounded-[14px] bg-[var(--color-lime)] px-5 py-3 text-[15px] font-bold text-[var(--color-on-lime)]"
         >
           {invite && invite.memberCount < 6 ? "Join the crew" : "Start Spotter"}

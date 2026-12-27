@@ -44,6 +44,11 @@
   }
 }
 
+/* styled ui-sdk links underline every anchor; buttons built from Link stay clean */
+a {
+  text-decoration: none;
+}
+
 html,
 body {
   background-color: var(--color-bg);

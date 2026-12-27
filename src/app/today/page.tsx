@@ -9,6 +9,7 @@ import { SpotterButton } from "@/components/ui/button";
 import { SpotterCard } from "@/components/ui/card";
 import { COPY } from "@/content/copy";
 import { MOVES_BY_ID } from "@/content/moves";
+import { isAiLive } from "@/server/ai/build-set";
 import { localDate } from "@/server/clock";
 import { getDb } from "@/server/db/client";
 import { progressEvents, routes, setMoves, sets, spotRequests } from "@/server/db/schema";
@@ -68,6 +69,10 @@ export default async function TodayPage({
   const routeTarget = routeRow?.targetSteps ?? 120;
   const myMoves = moves.filter((m) => m.assignedTo === user.id);
   const myUnfinished = myMoves.filter((m) => !m.finishedAt);
+  const keptMoveName = myUnfinished[0]
+    ? (MOVES_BY_ID[myUnfinished[0].moveId]?.name ?? myUnfinished[0].moveId)
+    : null;
+  const aiLive = isAiLive();
 
   return (
     <PhoneFrame>
@@ -96,10 +101,15 @@ export default async function TodayPage({
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold">{routeRow?.name ?? "Weekly route"}</span>
             <span className="tabular-nums text-[var(--color-muted)]">
-              {totalSteps} / {routeTarget} steps
+              {totalSteps} / {routeTarget} points
             </span>
           </div>
           <RouteDot from={Math.max(0, totalSteps - 5)} to={totalSteps} target={routeTarget} />
+          <p className="text-[11px] leading-relaxed text-[var(--color-muted)]">
+            {user.isDemoCrew
+              ? `${COPY.today.crewMovesDot} Demo friends are simulated.`
+              : COPY.today.crewMovesDot}
+          </p>
         </SpotterCard>
 
         {params.safety === "1" && (
@@ -122,22 +132,24 @@ export default async function TodayPage({
               <p className="text-sm text-[var(--color-muted)]">
                 {comeback ? COPY.today.comebackSubtitle : COPY.today.noSetSubtitle}
               </p>
-              <div className="pt-2">
-                <label htmlFor="note" className="block text-xs font-semibold text-[var(--color-muted)]">
-                  {COPY.today.noteLabel}
-                </label>
-                <textarea
-                  id="note"
-                  name="note"
-                  rows={2}
-                  maxLength={140}
-                  placeholder={COPY.today.notePlaceholder}
-                  className="mt-1.5 w-full rounded-[12px] border border-[var(--color-hairline)] bg-black/40 p-2.5 text-sm text-[var(--color-text)] placeholder:text-[var(--color-muted)] focus-visible:outline-2 focus-visible:outline-[var(--color-lime)]"
-                />
-                <p className="mt-1 text-[11px] text-[var(--color-muted)]">
-                  {COPY.today.notePrivacy}
-                </p>
-              </div>
+              {aiLive && (
+                <div className="pt-2">
+                  <label htmlFor="note" className="block text-xs font-semibold text-[var(--color-muted)]">
+                    {COPY.today.noteLabel}
+                  </label>
+                  <textarea
+                    id="note"
+                    name="note"
+                    rows={2}
+                    maxLength={140}
+                    placeholder={COPY.today.notePlaceholder}
+                    className="mt-1.5 w-full rounded-[12px] border border-[var(--color-hairline)] bg-black/40 p-2.5 text-sm text-[var(--color-text)] placeholder:text-[var(--color-muted)] focus-visible:outline-2 focus-visible:outline-[var(--color-lime)]"
+                  />
+                  <p className="mt-1 text-[11px] text-[var(--color-muted)]">
+                    {COPY.today.notePrivacy}
+                  </p>
+                </div>
+              )}
             </SpotterCard>
             <SpotterButton type="submit" variant="primary">
               {COPY.today.buildSetCta}
@@ -185,14 +197,20 @@ export default async function TodayPage({
             </SpotterCard>
 
             {spotReq && (
-              <SpotterCard className="border-[var(--color-lime)]/30">
+              <SpotterCard className="space-y-1 border-[var(--color-lime)]/30">
                 <p className="text-sm font-semibold text-[var(--color-lime)]">
                   {spotReq.status === "done"
-                    ? "Your crew carried the rest. Got you."
+                    ? COPY.today.spotCarriedLine
                     : spotReq.status === "claimed"
-                      ? "A friend is working on your spot."
-                      : "Spot requested — waiting on your crew."}
+                      ? COPY.today.spotClaimedLine
+                      : COPY.today.spotWaitingTitle}
                 </p>
+                {spotReq.status === "open" && keptMoveName && (
+                  <p className="text-xs leading-relaxed text-[var(--color-muted)]">
+                    {COPY.today.spotWaitingBodyPrefix} {keptMoveName}.{" "}
+                    {COPY.today.spotWaitingBodySuffix}
+                  </p>
+                )}
               </SpotterCard>
             )}
 
@@ -208,11 +226,16 @@ export default async function TodayPage({
                 </Link>
 
                 {!spotReq && myUnfinished.length >= 2 && (
-                  <form action={requestSpotAction.bind(null, todaySet.id)}>
-                    <SpotterButton type="submit" variant="secondary">
-                      {COPY.today.spotCta}
-                    </SpotterButton>
-                  </form>
+                  <div className="space-y-1.5">
+                    <form action={requestSpotAction.bind(null, todaySet.id)}>
+                      <SpotterButton type="submit" variant="secondary">
+                        {COPY.today.spotCta}
+                      </SpotterButton>
+                    </form>
+                    <p className="text-center text-xs leading-relaxed text-[var(--color-muted)]">
+                      {COPY.today.spotHint}
+                    </p>
+                  </div>
                 )}
               </div>
             ) : (

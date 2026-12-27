@@ -1,10 +1,18 @@
 import { startGuestAction } from "@/app/actions";
 import { PhoneFrame } from "@/components/phone-frame";
+import { TimezoneField } from "@/components/timezone-field";
 import { SpotterButton } from "@/components/ui/button";
 import { SpotterCard } from "@/components/ui/card";
 import { COPY } from "@/content/copy";
 
-export default function StartPage() {
+export default async function StartPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ invite?: string }>;
+}) {
+  const params = await searchParams;
+  const inviteCode = params.invite?.trim() ?? "";
+
   return (
     <PhoneFrame>
       <main className="flex flex-1 flex-col overflow-y-auto px-5 py-6">
@@ -17,7 +25,8 @@ export default function StartPage() {
         </header>
 
         <form action={startGuestAction} className="flex flex-1 flex-col gap-4">
-          <input type="hidden" name="timezone" value="Asia/Kolkata" />
+          <TimezoneField />
+          {inviteCode && <input type="hidden" name="invite" value={inviteCode} />}
 
           <SpotterCard className="space-y-2">
             <label htmlFor="nickname" className="block text-sm font-semibold">
@@ -29,7 +38,7 @@ export default function StartPage() {
               type="text"
               required
               maxLength={24}
-              defaultValue="Sunny"
+              autoComplete="off"
               placeholder="e.g. Sunny, Jo, K"
               className="w-full min-h-[44px] rounded-[12px] border border-[var(--color-hairline)] bg-black/40 px-3 text-sm text-[var(--color-text)] placeholder:text-[var(--color-muted)] focus-visible:outline-2 focus-visible:outline-[var(--color-lime)]"
             />

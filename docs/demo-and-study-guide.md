@@ -58,7 +58,7 @@
 > Here is my Round 2 submission for **Spotter**, a mobile fitness web app for complete beginners and their friends built around "Every rep moves you forward" and the **Need a spot** crew mechanic.
 >
 > **Links & files (also inside the shared Google Drive folder):**
-> - **Live app:** https://spotter-obt2orsji-tejas-nasas-projects.vercel.app
+> - **Live app:** https://spotter-tan.vercel.app
 > - **Source code (GitHub):** https://github.com/tejasnasa/spotter
 > - **Google Drive folder (with `spotter.zip`, demo video, notes):** [PASTE YOUR GOOGLE DRIVE LINK HERE]
 >

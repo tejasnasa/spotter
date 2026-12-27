@@ -47,6 +47,11 @@ export function GuidedPlayer({ moves, crewSteps, routeTarget }: PlayerProps) {
           <h1 className="text-3xl font-bold">Nice showing up</h1>
           <p className="text-sm text-[var(--color-muted)]">
             Your reps moved the crew dot forward.
+            {stepsEarnedTotal > 0 && (
+              <span className="block pt-1 font-semibold text-[var(--color-lime)]">
+                +{stepsEarnedTotal} points for your crew
+              </span>
+            )}
           </p>
           <SpotterCard className="mt-6">
             <RouteDot
@@ -77,9 +82,22 @@ export function GuidedPlayer({ moves, crewSteps, routeTarget }: PlayerProps) {
         setReps(moves[nextIdx].target);
         setShowEasier(false);
       } else {
-        router.push("/today");
-        router.refresh();
+        setIndex(moves.length);
       }
+    });
+  }
+
+  function handleEndHere() {
+    startTransition(async () => {
+      const res = await finishMoveAction(current.id, reps);
+      let total = res.ok && "steps" in res ? (res.steps ?? 0) : 0;
+      for (const m of moves.slice(index + 1)) {
+        if (m.finished) continue;
+        const r = await finishMoveAction(m.id, 0);
+        if (r.ok && "steps" in r) total += r.steps ?? 0;
+      }
+      setStepsEarnedTotal((prev) => prev + total);
+      setIndex(moves.length);
     });
   }
 
@@ -106,7 +124,7 @@ export function GuidedPlayer({ moves, crewSteps, routeTarget }: PlayerProps) {
             target={routeTarget}
           />
           <p className="text-center text-xs tabular-nums text-[var(--color-muted)]">
-            +{previewSteps} steps for this move
+            +{previewSteps} points for this move
           </p>
         </SpotterCard>
 
@@ -167,9 +185,9 @@ export function GuidedPlayer({ moves, crewSteps, routeTarget }: PlayerProps) {
           variant="ghost"
           className="w-full"
           disabled={isPending}
-          onClick={() => handleSave(reps)}
+          onClick={handleEndHere}
         >
-          End here
+          End here for today
         </SpotterButton>
       </div>
     </div>

@@ -21,6 +21,10 @@ function hasBannedWord(text: string): boolean {
   return BANNED_COPY_WORDS.some((w) => new RegExp(`\\b${w}\\b`, "i").test(lower));
 }
 
+export function isAiLive(): boolean {
+  return (process.env.AI_MODE ?? "off") === "live" && Boolean(process.env.DEEPSEEK_API_KEY);
+}
+
 export interface BuildSetWithAiInput {
   level: Level;
   minutes: number;

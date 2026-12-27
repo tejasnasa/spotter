@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { and, eq, ne, sql } from "drizzle-orm";
 import { claimSpotAction, createInviteAction } from "@/app/actions";
@@ -64,6 +65,14 @@ export default async function CrewPage({
   const totalSteps = progressRow?.total ?? 0;
   const routeTarget = routeRow?.targetSteps ?? 120;
 
+  let inviteUrl: string | null = null;
+  if (params.invite) {
+    const h = await headers();
+    const host = h.get("x-forwarded-host") ?? h.get("host");
+    const proto = h.get("x-forwarded-proto") ?? (host?.startsWith("localhost") ? "http" : "https");
+    inviteUrl = host ? `${proto}://${host}/join/${params.invite}` : `/join/${params.invite}`;
+  }
+
   return (
     <PhoneFrame>
       <main className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 pb-28 pt-6">
@@ -79,12 +88,11 @@ export default async function CrewPage({
           </form>
         </header>
 
-        {params.invite && (
+        {inviteUrl && (
           <SpotterCard className="space-y-1 border-[var(--color-lime)]/40">
-            <p className="text-xs font-bold text-[var(--color-lime)]">Invite link ready</p>
-            <p className="break-all text-xs text-[var(--color-text)]">
-              /join/{params.invite}
-            </p>
+            <p className="text-xs font-bold text-[var(--color-lime)]">{COPY.crew.inviteReady}</p>
+            <p className="break-all text-xs text-[var(--color-text)]">{inviteUrl}</p>
+            <p className="text-[11px] text-[var(--color-muted)]">{COPY.crew.inviteHint}</p>
           </SpotterCard>
         )}
 
@@ -98,18 +106,22 @@ export default async function CrewPage({
           <div className="flex items-center justify-between">
             <span className="text-sm font-bold">{routeRow?.name ?? "Weekly route"}</span>
             <span className="text-xs tabular-nums text-[var(--color-muted)]">
-              {totalSteps} / {routeTarget} steps
+              {totalSteps} / {routeTarget} points
             </span>
           </div>
           <p className="text-xs text-[var(--color-muted)]">
             {routeRow?.tagline ?? "Every rep moves the dot forward."}
           </p>
           <RouteDot from={Math.max(0, totalSteps - 5)} to={totalSteps} target={routeTarget} />
+          <p className="text-[11px] text-[var(--color-muted)]">{COPY.crew.routeExplain}</p>
         </SpotterCard>
 
         {openRequests.length > 0 && (
           <section className="space-y-2">
-            <h2 className="text-sm font-bold text-[var(--color-lime)]">Open spot requests</h2>
+            <h2 className="text-sm font-bold text-[var(--color-lime)]">
+              {COPY.crew.openRequestsTitle}
+            </h2>
+            <p className="text-xs text-[var(--color-muted)]">{COPY.crew.openRequestsHint}</p>
             {openRequests.map((req) => (
               <SpotterCard key={req.id} className="flex items-center justify-between gap-3">
                 <div>
@@ -121,7 +133,7 @@ export default async function CrewPage({
                       </span>
                     )}
                   </p>
-                  <p className="text-xs text-[var(--color-muted)]">Asked for a spot today</p>
+                  <p className="text-xs text-[var(--color-muted)]">{COPY.crew.requestLine}</p>
                 </div>
                 <form action={claimSpotAction.bind(null, req.id)}>
                   <SpotterButton type="submit" variant="pill">

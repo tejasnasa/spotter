@@ -9,7 +9,8 @@ const manrope = Manrope({
 
 export const metadata: Metadata = {
   title: "Spotter",
-  description: "Every rep moves you forward. A daily movement app for beginners and their friends.",
+  description:
+    "One short home workout a day. When a day feels heavy, your crew takes some of the weight.",
 };
 
 export default function RootLayout({

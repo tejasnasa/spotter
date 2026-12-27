@@ -5,7 +5,12 @@ import { redirect } from "next/navigation";
 import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { buildSetWithAi } from "@/server/ai/build-set";
-import { createRealCrewInvite, createGuestWithDemoCrew, deleteGuestData } from "@/server/crews";
+import {
+  createRealCrewInvite,
+  createGuestWithDemoCrew,
+  deleteGuestData,
+  joinCrewViaInvite,
+} from "@/server/crews";
 import { getDb } from "@/server/db/client";
 import { aiCalls, users } from "@/server/db/schema";
 import { checkDailyNoteSafety } from "@/server/safety";
@@ -36,22 +41,31 @@ export async function startGuestAction(formData: FormData) {
   }
 
   const db = getDb();
-  const { guest } = await createGuestWithDemoCrew(db, parsed.data);
+  const { guest, crew } = await createGuestWithDemoCrew(db, parsed.data);
   await createGuestTokenForUser(guest.id);
+
+  let crewId = crew.id;
+  const inviteCode = String(formData.get("invite") ?? "").trim();
+  if (inviteCode) {
+    const joined = await joinCrewViaInvite(db, guest.id, inviteCode).catch(() => null);
+    if (joined) {
+      crewId = joined.crewId;
+    }
+  }
+
+  await createTodaySetForUser(db, guest, crewId, "");
+  revalidatePath("/today");
   redirect("/today");
 }
 
-export async function buildTodaySetAction(formData: FormData) {
-  const user = await getSessionUser();
-  if (!user) redirect("/start");
+type Db = ReturnType<typeof getDb>;
 
-  const note = String(formData.get("note") ?? "").slice(0, 140);
-  const safety = checkDailyNoteSafety(note);
-  if (safety.blocked) {
-    redirect("/today?safety=1");
-  }
-
-  const db = getDb();
+async function createTodaySetForUser(
+  db: Db,
+  user: { id: string; level: string; minutes: number; place: string },
+  crewId: string,
+  note: string,
+) {
   const result = await buildSetWithAi({
     level: user.level as Level,
     minutes: user.minutes,
@@ -68,7 +82,7 @@ export async function buildTodaySetAction(formData: FormData) {
     tokens: result.tokens,
   });
 
-  await createOrGetTodaySet(db, user.id, user.crewId, new Date(), {
+  await createOrGetTodaySet(db, user.id, crewId, new Date(), {
     headline: result.plan.headline,
     reason: result.plan.reason,
     moves: result.plan.moves.map((m) => ({
@@ -78,6 +92,20 @@ export async function buildTodaySetAction(formData: FormData) {
     })),
     origin: result.plan.origin,
   });
+}
+
+export async function buildTodaySetAction(formData: FormData) {
+  const user = await getSessionUser();
+  if (!user) redirect("/start");
+
+  const note = String(formData.get("note") ?? "").slice(0, 140);
+  const safety = checkDailyNoteSafety(note);
+  if (safety.blocked) {
+    redirect("/today?safety=1");
+  }
+
+  const db = getDb();
+  await createTodaySetForUser(db, user, user.crewId, note);
 
   revalidatePath("/today");
   redirect("/today");

@@ -19,7 +19,7 @@ export function RouteDot({ from, to, target, className = "" }: RouteDotProps) {
       viewBox="0 0 320 44"
       className={`h-11 w-full ${className}`}
       role="img"
-      aria-label={`Crew progress: ${to} of ${target} steps`}
+      aria-label={`Crew progress: ${to} of ${target} points`}
     >
       <line
         x1="16"

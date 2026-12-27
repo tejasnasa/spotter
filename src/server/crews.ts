@@ -21,9 +21,9 @@ const DEMO_FRIENDS = [
 ] as const;
 
 const ROUTE_NAMES = [
-  { name: "The Chai Walk", tagline: "Easy steps around the block." },
+  { name: "Chai Break", tagline: "A short stretch before chai." },
   { name: "Rooftop Breeze", tagline: "A few light reps above the noise." },
-  { name: "Corner Loop", tagline: "Small laps add up fast." },
+  { name: "Corner Stretch", tagline: "Small moves add up fast." },
   { name: "Sunday Hill", tagline: "Gentle climb, no rush." },
 ] as const;
 
@@ -278,6 +278,60 @@ export async function createRealCrewInvite(
     });
 
     return { code, crewId: targetCrewId };
+  });
+}
+
+export async function joinCrewViaInvite(
+  db: DbClient,
+  userId: string,
+  code: string,
+  now: Date = new Date(),
+) {
+  return db.transaction(async (tx) => {
+    const [invite] = await tx
+      .select({
+        crewId: invites.crewId,
+        crewName: crews.name,
+        memberCount: sql<number>`(select count(*)::int from crew_members cm where cm.crew_id = ${invites.crewId})`,
+      })
+      .from(invites)
+      .innerJoin(crews, eq(crews.id, invites.crewId))
+      .where(and(eq(invites.code, code), isNull(invites.revokedAt), gt(invites.expiresAt, now)))
+      .limit(1);
+
+    if (!invite || invite.memberCount >= 6) {
+      return null;
+    }
+
+    // Drop the guest's starter demo crew so they land straight in the invited crew
+    const memberships = await tx
+      .select({ crewId: crewMembers.crewId, isDemo: crews.isDemo })
+      .from(crewMembers)
+      .innerJoin(crews, eq(crews.id, crewMembers.crewId))
+      .where(eq(crewMembers.userId, userId));
+
+    for (const m of memberships) {
+      if (!m.isDemo) continue;
+      const demoMembers = await tx
+        .select({ userId: crewMembers.userId, kind: users.kind })
+        .from(crewMembers)
+        .innerJoin(users, eq(users.id, crewMembers.userId))
+        .where(eq(crewMembers.crewId, m.crewId));
+      for (const dm of demoMembers) {
+        if (dm.kind === "demo") {
+          await tx.delete(users).where(eq(users.id, dm.userId));
+        }
+      }
+      await tx.delete(crews).where(eq(crews.id, m.crewId));
+    }
+
+    await tx.delete(progressEvents).where(eq(progressEvents.userId, userId));
+    await tx.delete(sets).where(eq(sets.userId, userId));
+    await tx.update(users).set({ demoDayOffset: 0 }).where(eq(users.id, userId));
+    await tx.delete(crewMembers).where(eq(crewMembers.userId, userId));
+    await tx.insert(crewMembers).values({ crewId: invite.crewId, userId });
+
+    return { crewId: invite.crewId, crewName: invite.crewName };
   });
 }
 
