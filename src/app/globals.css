@@ -1,0 +1,39 @@
+@import "@ui-sdk/core/layer.css";
+@import "tailwindcss";
+@import "@ui-sdk/core/web.css" layer(components);
+
+@theme inline {
+  --color-bg: #050706;
+  --color-glow: #101A10;
+  --color-card-from: #0E1410;
+  --color-card-to: #151F16;
+  --color-lime: #B7FF00;
+  --color-on-lime: #101800;
+  --color-text: #F4F7F2;
+  --color-muted: #A4AEA5;
+  --color-hairline: rgb(255 255 255 / 0.09);
+  --radius-button: 14px;
+  --radius-card: 18px;
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+  --ui-background: #050706;
+  --ui-foreground: #F4F7F2;
+  --ui-muted: #151F16;
+  --ui-muted-foreground: #A4AEA5;
+  --ui-border: rgb(255 255 255 / 0.09);
+  --ui-primary: #B7FF00;
+  --ui-primary-foreground: #101800;
+  --ui-ring: #B7FF00;
+  --ui-radius: 14px;
+  --ui-font-sans: var(--font-manrope), system-ui, sans-serif;
+}
+
+html,
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
