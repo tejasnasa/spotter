@@ -29,6 +29,19 @@
   --ui-ring: #B7FF00;
   --ui-radius: 14px;
   --ui-font-sans: var(--font-manrope), system-ui, sans-serif;
+
+  /* Shared phone frame dimensions */
+  --frame-w: 100vw;
+  --frame-h: 100dvh;
+  --frame-radius: 0px;
+}
+
+@media (min-width: 480px) {
+  :root {
+    --frame-w: 390px;
+    --frame-h: min(844px, 100dvh);
+    --frame-radius: 36px;
+  }
 }
 
 html,
@@ -36,4 +49,80 @@ body {
   background-color: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-sans);
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+.phone-stage {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 0%, #101a10 0%, #050706 60%);
+}
+
+.phone-frame {
+  position: relative;
+  width: var(--frame-w);
+  height: var(--frame-h);
+  border-radius: var(--frame-radius);
+  background: radial-gradient(120% 55% at 50% 0%, #101a10 0%, #050706 58%);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 480px) {
+  .phone-frame {
+    border: 1px solid rgb(255 255 255 / 0.12);
+    box-shadow: 0 24px 80px rgb(0 0 0 / 0.75);
+  }
+}
+
+/* Scope ui-sdk top-layer drawers and toasts inside the phone frame on wider viewports */
+[data-slot="drawer-viewport"],
+[data-slot="drawer-backdrop"],
+[data-slot="toast-region"] {
+  width: var(--frame-w);
+  max-width: var(--frame-w);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+@media (min-width: 480px) {
+  [data-slot="drawer-viewport"],
+  [data-slot="drawer-backdrop"] {
+    height: var(--frame-h);
+    top: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: var(--frame-radius);
+    overflow: hidden;
+  }
+
+  [data-slot="toast-region"] {
+    bottom: calc(50% - var(--frame-h) / 2 + 16px);
+  }
+}
+
+.spotter-card {
+  background: linear-gradient(160deg, var(--color-card-from) 0%, var(--color-card-to) 100%);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-card);
+}
+
+.spotter-glass {
+  background: rgb(14 20 16 / 0.82);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--color-hairline);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
